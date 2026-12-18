@@ -14,7 +14,13 @@ import json
 import logging
 import time
 
-import httpx
+# 新版 openai SDK 内部迁移到了 httpx2;Timeout 类型必须与 SDK 所用 httpx 同源,
+# 否则 create() 会抛 TypeError: Invalid timeout。旧环境无 httpx2 则回退 httpx。
+try:
+    import httpx2 as httpx  # type: ignore[import-not-found]
+except ImportError:
+    import httpx  # type: ignore[no-redef]
+
 from openai import (
     APIConnectionError,
     APITimeoutError,

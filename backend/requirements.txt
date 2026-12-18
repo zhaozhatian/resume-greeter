@@ -1,0 +1,17 @@
+# -*- coding: utf-8 -*-
+# 注:首行编码声明必须保留 —— 中文 Windows 上 pip 以 GBK 回退解码,UTF-8 中文注释会炸(PEP 263)
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+openai>=1.40
+httpx>=0.27
+pdfplumber>=0.11
+python-docx>=1.1
+Pillow>=10.0
+# bcrypt 必须 pin 在 4.0.1:4.1+ 与 passlib 1.7.4 不兼容(读 bcrypt.__about__ 报错)
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+PyJWT>=2.9
+python-multipart>=0.0.9

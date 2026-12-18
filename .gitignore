@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Node
+node_modules/
+frontend/dist/
+
+# 环境变量与运行时数据(不入库)
+backend/.env
+backend/app/data/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log

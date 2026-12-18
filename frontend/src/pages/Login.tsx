@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { App as AntdApp, Button, Card, Form, Input, Tabs, Typography } from 'antd'
 import { LockOutlined, UserOutlined } from '@ant-design/icons'
 import { fetchMe, login, register } from '../api/auth'
+import { setToken } from '../api/token'
 import { errMsg } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 
@@ -21,6 +22,9 @@ export default function Login() {
     setLoading('login')
     try {
       const { access_token } = await login(values.username.trim(), values.password)
+      // 必须先落 localStorage 再调 fetchMe:请求拦截器从 localStorage 取 token 注入
+      // Authorization 头,顺序反了会导致 /me 无凭证返回 401
+      setToken(access_token)
       const me = await fetchMe()
       onLoginSuccess(access_token, me)
       message.success(`欢迎回来,${me.username}`)
@@ -39,6 +43,9 @@ export default function Login() {
       message.success('注册成功,请登录')
       // 注册成功后直接走登录,省一次输入
       const { access_token } = await login(values.username.trim(), values.password)
+      // 必须先落 localStorage 再调 fetchMe:请求拦截器从 localStorage 取 token 注入
+      // Authorization 头,顺序反了会导致 /me 无凭证返回 401
+      setToken(access_token)
       const me = await fetchMe()
       onLoginSuccess(access_token, me)
       navigate('/', { replace: true })

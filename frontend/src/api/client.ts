@@ -12,8 +12,12 @@ const FALLBACK_MESSAGES: Record<number, string> = {
   504: 'AI 服务响应超时,请重试',
 }
 
+// BASE_URL 为 vite base:根路径部署时是 '/',子路径部署时是 '/resume-greeter/'
+// 拼接后 API 请求与 401 跳转都挂在同一前缀下,nginx 统一反代即可
+const BASE = import.meta.env.BASE_URL
+
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: BASE + 'api',
   timeout: 30000,
 })
 
@@ -29,10 +33,11 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status
-    // 401:token 失效,清掉并回登录页
-    if (status === 401 && getToken() && !location.pathname.startsWith('/login')) {
+    // 401:token 失效,清掉并回登录页(路径带部署前缀)
+    const loginPath = BASE + 'login'
+    if (status === 401 && getToken() && !location.pathname.startsWith(loginPath)) {
       clearToken()
-      location.href = '/login'
+      location.href = loginPath
     }
     const detail = error?.response?.data?.detail
     error.friendlyMessage =

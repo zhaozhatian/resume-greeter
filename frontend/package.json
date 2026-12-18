@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:subpath": "tsc && vite build --base=/resume-greeter/",
     "preview": "vite preview"
   },
   "dependencies": {

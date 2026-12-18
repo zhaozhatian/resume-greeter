@@ -29,7 +29,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      {/* basename 取 vite 的 base:子路径部署(/resume-greeter/)时路由自动挂在该前缀下 */}
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route

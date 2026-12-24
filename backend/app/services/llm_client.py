@@ -223,6 +223,29 @@ def _normalize_result(data: dict) -> dict:
     }
 
 
+# ---------- 通用 JSON 模式调用(带一次容错重试) ----------
+
+def chat_json(messages: list[dict], *, max_tokens: int = 8192) -> dict:
+    """调用 LLM JSON 模式并解析为 dict;首次解析失败自动带纠错提示重试一次。"""
+    content = _chat(messages, json_mode=True, max_tokens=max_tokens)
+    try:
+        return extract_json(content)
+    except LLMParseError:
+        logger.warning("JSON 首次解析失败,触发重试")
+        retry_messages = messages + [
+            {"role": "assistant", "content": content[:4000]},
+            {
+                "role": "user",
+                "content": (
+                    "你上次的输出不是合法 JSON 对象。请重新输出,"
+                    "严格只输出一个合法 JSON 对象,以 { 开头、以 } 结束,不要任何其他文字。"
+                ),
+            },
+        ]
+        content2 = _chat(retry_messages, json_mode=True, max_tokens=max_tokens)
+        return extract_json(content2)  # 再失败则抛 LLMParseError
+
+
 # ---------- 匹配分析 + 招呼语生成 ----------
 
 def analyze_and_generate(resume_text: str, job_text: str) -> dict:
@@ -232,16 +255,5 @@ def analyze_and_generate(resume_text: str, job_text: str) -> dict:
         {"role": "system", "content": ANALYZE_SYSTEM_PROMPT},
         {"role": "user", "content": build_analyze_user_prompt(resume_text, job_text)},
     ]
-    content = _chat(messages, json_mode=True, max_tokens=8192)
-    try:
-        data = extract_json(content)
-    except LLMParseError:
-        # 带错误提示重调一次,仍失败才算真失败
-        logger.warning("JSON 首次解析失败,触发重试")
-        retry_messages = messages + [
-            {"role": "assistant", "content": content[:4000]},
-            {"role": "user", "content": "你上次的输出不是合法 JSON 对象。请重新输出,严格只输出一个合法 JSON 对象,以 { 开头、以 } 结束,不要任何其他文字。"},
-        ]
-        content2 = _chat(retry_messages, json_mode=True, max_tokens=8192)
-        data = extract_json(content2)  # 再失败则抛 LLMParseError
+    data = chat_json(messages, max_tokens=8192)
     return _normalize_result(data)

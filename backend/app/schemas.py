@@ -54,6 +54,65 @@ class UserOut(BaseModel):
 
 # ---------- Resume ----------
 
+ResumeTemplateStyle = Literal["classic", "minimal", "tech"]
+
+
+class ResumeBasic(BaseModel):
+    name: str = ""
+    title: str = ""
+    phone: str = ""
+    email: str = ""
+    location: str = ""
+    experience_years: str = ""
+    education_level: str = ""
+    links: list[str] = Field(default_factory=list)
+
+
+class ResumeSkillGroup(BaseModel):
+    category: str = ""
+    items: list[str] = Field(default_factory=list)
+
+
+class ResumeWorkItem(BaseModel):
+    company: str = ""
+    role: str = ""
+    period: str = ""
+    location: str = ""
+    highlights: list[str] = Field(default_factory=list)
+
+
+class ResumeProjectItem(BaseModel):
+    name: str = ""
+    role: str = ""
+    period: str = ""
+    tech_stack: list[str] = Field(default_factory=list)
+    summary: str = ""
+    highlights: list[str] = Field(default_factory=list)
+
+
+class ResumeEducationItem(BaseModel):
+    school: str = ""
+    major: str = ""
+    degree: str = ""
+    period: str = ""
+    highlights: list[str] = Field(default_factory=list)
+
+
+class ResumeExtraSection(BaseModel):
+    title: str = ""
+    items: list[str] = Field(default_factory=list)
+
+
+class StructuredResume(BaseModel):
+    basic: ResumeBasic = Field(default_factory=ResumeBasic)
+    summary: list[str] = Field(default_factory=list)
+    skills: list[ResumeSkillGroup] = Field(default_factory=list)
+    work_experience: list[ResumeWorkItem] = Field(default_factory=list)
+    projects: list[ResumeProjectItem] = Field(default_factory=list)
+    education: list[ResumeEducationItem] = Field(default_factory=list)
+    extras: list[ResumeExtraSection] = Field(default_factory=list)
+
+
 class ResumeOut(BaseModel):
     """列表项:不含正文,保持列表轻量。"""
     model_config = ConfigDict(from_attributes=True)
@@ -62,17 +121,22 @@ class ResumeOut(BaseModel):
     original_filename: str
     file_type: str
     char_count: int
+    has_structured: bool = False
+    template_style: str = "classic"
     created_at: datetime
     updated_at: datetime
 
 
 class ResumeDetail(ResumeOut):
     content_text: str
+    structured: StructuredResume | None = None
 
 
 class ResumeUpdateIn(BaseModel):
     name: str | None = Field(default=None, max_length=100)
     content_text: str | None = None
+    structured: StructuredResume | None = None
+    template_style: ResumeTemplateStyle | None = None
 
 
 # ---------- Generation ----------

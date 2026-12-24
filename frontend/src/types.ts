@@ -6,18 +6,88 @@ export interface User {
   created_at: string
 }
 
+export type ResumeTemplateStyle = 'classic' | 'minimal' | 'tech'
+
+export interface ResumeBasic {
+  name: string
+  title: string
+  phone: string
+  email: string
+  location: string
+  experience_years: string
+  education_level: string
+  links: string[]
+}
+
+export interface ResumeSkillGroup {
+  category: string
+  items: string[]
+}
+
+export interface ResumeWorkItem {
+  company: string
+  role: string
+  period: string
+  location: string
+  highlights: string[]
+}
+
+export interface ResumeProjectItem {
+  name: string
+  role: string
+  period: string
+  tech_stack: string[]
+  summary: string
+  highlights: string[]
+}
+
+export interface ResumeEducationItem {
+  school: string
+  major: string
+  degree: string
+  period: string
+  highlights: string[]
+}
+
+export interface ResumeExtraSection {
+  title: string
+  items: string[]
+}
+
+export interface StructuredResume {
+  basic: ResumeBasic
+  summary: string[]
+  skills: ResumeSkillGroup[]
+  work_experience: ResumeWorkItem[]
+  projects: ResumeProjectItem[]
+  education: ResumeEducationItem[]
+  extras: ResumeExtraSection[]
+}
+
+export type ResumeSectionKey =
+  | 'basic'
+  | 'summary'
+  | 'skills'
+  | 'work_experience'
+  | 'projects'
+  | 'education'
+  | 'extras'
+
 export interface ResumeListItem {
   id: number
   name: string
   original_filename: string
   file_type: string
   char_count: number
+  has_structured: boolean
+  template_style: ResumeTemplateStyle
   created_at: string
   updated_at: string
 }
 
 export interface ResumeDetail extends ResumeListItem {
   content_text: string
+  structured: StructuredResume | null
 }
 
 export interface Dimension {

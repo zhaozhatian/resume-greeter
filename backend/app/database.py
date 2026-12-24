@@ -4,7 +4,7 @@
 - foreign_keys=ON:SQLite 默认不启用外键约束,必须每个连接显式开启,
   否则 ondelete=CASCADE / SET NULL 不会生效
 """
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
@@ -32,6 +32,25 @@ def _set_sqlite_pragma(dbapi_connection, connection_record):
 
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def ensure_schema_migrations() -> None:
+    """轻量幂等列迁移:SQLite 下 create_all 不会给已有表加新列,启动时自动补齐。"""
+    with engine.begin() as conn:
+        cols = {
+            row[1]
+            for row in conn.execute(text("PRAGMA table_info(resumes)")).fetchall()
+        }
+        if not cols:
+            return
+        if "structured_json" not in cols:
+            conn.execute(text("ALTER TABLE resumes ADD COLUMN structured_json TEXT"))
+        if "template_style" not in cols:
+            conn.execute(
+                text(
+                    "ALTER TABLE resumes ADD COLUMN template_style VARCHAR(30) NOT NULL DEFAULT 'classic'"
+                )
+            )
 
 
 def get_db():

@@ -25,6 +25,7 @@ export default function AppLayout() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Header
+        className="no-print"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -57,10 +58,13 @@ export default function AppLayout() {
           </span>
         </Popconfirm>
       </Header>
-      <Content style={{ padding: 24, maxWidth: 1280, width: '100%', margin: '0 auto' }}>
+      <Content
+        className="app-content-shell"
+        style={{ padding: 24, maxWidth: 1280, width: '100%', margin: '0 auto' }}
+      >
         <Outlet />
       </Content>
-      <Footer style={{ textAlign: 'center', color: '#bbb', fontSize: 12 }}>
+      <Footer className="no-print" style={{ textAlign: 'center', color: '#bbb', fontSize: 12 }}>
         招呼语助手 · AI 生成内容仅供参考,请核实后使用
       </Footer>
     </Layout>

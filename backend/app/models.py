@@ -38,6 +38,10 @@ class Resume(Base):
     file_type: Mapped[str] = mapped_column(String(10))  # "pdf" / "docx"
     # 解析出的可编辑文本
     content_text: Mapped[str] = mapped_column(Text)
+    # AI 结构化后的区块 JSON(供模板化呈现与按区块编辑)
+    structured_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 简历模板风格:classic / minimal / tech
+    template_style: Mapped[str] = mapped_column(String(30), default="classic")
     char_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(

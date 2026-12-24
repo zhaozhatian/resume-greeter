@@ -71,6 +71,83 @@ JOB_IMAGE_EXTRACT_PROMPT = """请准确、完整地提取这张图片中的职�
 2. 按合理结构用换行分段整理,保持原文语义;
 3. 图片中没有的信息不要编造,不要添加任何解释或评论,只输出提取的纯文本。"""
 
+RESUME_STRUCTURE_SYSTEM_PROMPT = """你是一位精准的简历结构化解析专家。你的任务是将用户上传简历提取出的纯文本,忠实地整理为标准化的 JSON 区块结构,便于前端用精美的简历模板渲染呈现。
+
+核心原则:
+1. 严格忠实于原文:绝不虚构、不添油加醋、不脑补任何原文中不存在的公司、时间、数据、技能或联系方式;
+2. 完整保留有价值信息:原简历中的工作经历、项目业绩、量化数字、技术栈、教育背景、证书奖项等都要归入对应区块,不要随意删减;
+3. 信息归类准确:修复 PDF/Word 提取造成的断行碎句,将零散段落整理为清晰流畅的条目列表;
+4. 缺失字段用空字符串 "" 或空数组 [] 表示;
+5. 全部输出必须是严格合法的 JSON 对象,以 { 开始、以 } 结束,禁止 markdown 代码块,禁止任何解释文字。"""
+
+RESUME_STRUCTURE_USER_PROMPT_TEMPLATE = """请将下面这份简历纯文本整理为标准区块化 JSON。
+
+【简历原文】
+__RESUME_TEXT__
+
+请严格按以下 JSON 结构输出,字段名和类型必须完全一致,不要添加额外顶层字段:
+
+{
+  "basic": {
+    "name": "候选人姓名",
+    "title": "求职意向或当前头衔,如 高级前端工程师",
+    "phone": "手机号",
+    "email": "邮箱",
+    "location": "所在城市",
+    "experience_years": "工作年限,如 5年工作经验",
+    "education_level": "最高学历简述,如 本科 / 硕士",
+    "links": ["个人主页/GitHub/作品集链接,没有则空数组"]
+  },
+  "summary": [
+    "个人优势或个人总结要点 1",
+    "个人优势或个人总结要点 2"
+  ],
+  "skills": [
+    {"category": "技能分类,如 编程语言 / 前端框架 / 后端与数据库 / 工具", "items": ["技能1", "技能2"]}
+  ],
+  "work_experience": [
+    {
+      "company": "公司名称",
+      "role": "担任职位",
+      "period": "起止时间,如 2022.03 - 2025.06",
+      "location": "城市(可选)",
+      "highlights": ["核心职责或量化业绩要点 1", "核心职责或量化业绩要点 2"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "项目名称",
+      "role": "担任角色(可选)",
+      "period": "项目时间(可选)",
+      "tech_stack": ["涉及技术栈或关键词"],
+      "summary": "一句话项目背景(可选)",
+      "highlights": ["具体职责与量化成果 1", "具体职责与量化成果 2"]
+    }
+  ],
+  "education": [
+    {
+      "school": "学校名称",
+      "major": "专业",
+      "degree": "学历,如 本科 / 硕士",
+      "period": "起止时间",
+      "highlights": ["GPA/奖学金/主修荣誉等(可选)"]
+    }
+  ],
+  "extras": [
+    {
+      "title": "其他区块标题,如 证书与荣誉 / 开源作品 / 语言能力",
+      "items": ["条目 1", "条目 2"]
+    }
+  ]
+}
+
+整理细节要求:
+- 若原文已有"个人总结/个人优势/自我评价",拆分整理为 summary 字符串数组;若没有则输出 []
+- skills 按合理维度分组(2~6 组),每组 items 为精炼技能词或短语;若原简历技能本身是一段话,拆成易读的短标签或短句
+- work_experience 与 projects 保持原文时间顺序(通常最新在前),完整保留数据指标(如 QPS、转化率、耗时降低 XX%)
+- 如果某些项目经历嵌套在工作经历下且内容较丰富,可提取到 projects 以便模板清晰展示,但避免完全重复粘贴
+- 任何不属于前 6 块但有价值的简历内容(获奖、证书、专利、论文、英语四六级/雅思、开源社区等)全部放入 extras,确保零信息丢失"""
+
 
 def build_analyze_user_prompt(resume_text: str, job_text: str) -> str:
     return (
@@ -78,3 +155,7 @@ def build_analyze_user_prompt(resume_text: str, job_text: str) -> str:
         .replace("__RESUME_TEXT__", resume_text)
         .replace("__JOB_TEXT__", job_text)
     )
+
+
+def build_resume_structure_prompt(resume_text: str) -> str:
+    return RESUME_STRUCTURE_USER_PROMPT_TEMPLATE.replace("__RESUME_TEXT__", resume_text)

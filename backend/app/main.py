@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
-from .database import Base, engine
+from .database import Base, engine, ensure_schema_migrations
 from .services.llm_client import (
     LLMAPIError,
     LLMAPIKeyError,
@@ -37,6 +37,7 @@ async def lifespan(app: FastAPI):
     # 数据库目录与上传目录随启动创建(首次运行即完成初始化)
     settings.upload_dir_path.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+    ensure_schema_migrations()
     logger.info("数据库就绪 %s", settings.DATABASE_URL)
     yield
 

@@ -61,7 +61,30 @@ cd ../backend && uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 访问 http://服务器IP:8000 即为完整应用。开发态(无 dist)与生产态是同一份代码,唯一区别是是否执行过 `npm run build`。
 
-### 方式一:systemd(Linux 裸机)
+### 方式一:一键更新脚本(推荐,适配 nohup 部署)
+
+仓库根目录提供 `deploy.sh`,自动完成 **拉取最新代码 → 依赖增量安装 → 前端子路径构建 → 优雅停止旧 uvicorn 并重启 → `/api/health` 健康检查**:
+
+```bash
+# 首次拉取后如有需要赋权(git 已记录可执行位)
+chmod +x deploy.sh
+
+# 常规上线(默认按子路径 /resume-greeter/ 构建前端,监听 127.0.0.1:8000)
+./deploy.sh
+
+# 服务器没装 Node、本地 npm run build:subpath 上传 dist 后的更新:
+./deploy.sh --skip-frontend
+
+# 仅重启后端服务:
+./deploy.sh --restart-only
+
+# 根路径部署(不带 /resume-greeter/ 前缀):
+./deploy.sh --root-path
+```
+
+> 提示:uvicorn 监听 8000 非特权端口,推荐用普通用户运行 `./deploy.sh`(避免 `sudo` 影响 git 凭证与文件属主)。如果之前用 `sudo nohup` 跑过导致数据库/日志属主是 `root`,先执行一次 `sudo chown -R $(whoami):$(whoami) backend/app/data backend/greeter.log` 即可。
+
+### 方式二:systemd(Linux 裸机)
 
 ```ini
 # /etc/systemd/system/resume-greeter.service
@@ -81,7 +104,7 @@ WantedBy=multi-user.target
 
 建议前面再挂一层 nginx 做 80/443 与 gzip(可参考任意 FastAPI nginx 反代配置,`proxy_pass http://127.0.0.1:8000`)。
 
-### 方式二:Docker
+### 方式三:Docker
 
 ```bash
 docker build -t resume-greeter .

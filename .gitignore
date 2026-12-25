@@ -15,3 +15,5 @@ backend/app/data/
 .DS_Store
 Thumbs.db
 *.log
+*.log.old
+*.pid
